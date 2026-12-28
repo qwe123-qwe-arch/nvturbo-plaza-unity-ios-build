@@ -1,0 +1,37 @@
+name: Cancel stale runs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cancel-stale.yml'
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel other in-progress runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          THIS_RUN: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          api = os.environ.get('GITHUB_API_URL', 'https://api.github.com')
+          repo = os.environ['REPO']; token = os.environ['GH_TOKEN']; this_run = os.environ['THIS_RUN']
+          hdr = {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+          req = urllib.request.Request(f'{api}/repos/{repo}/actions/runs?status=in_progress&per_page=100', headers=hdr)
+          data = json.load(urllib.request.urlopen(req))
+          for run in data.get('workflow_runs', []):
+              rid = str(run['id'])
+              if rid == this_run: continue
+              print('cancelling', rid, run.get('name'), run.get('head_branch'))
+              req2 = urllib.request.Request(f'{api}/repos/{repo}/actions/runs/{rid}/cancel', method='POST', headers=hdr)
+              try:
+                  urllib.request.urlopen(req2)
+              except Exception as e:
+                  print('cancel failed', rid, e)
+          PY
