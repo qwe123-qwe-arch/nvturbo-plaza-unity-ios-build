@@ -23,7 +23,9 @@ jobs:
           curl -L --fail --retry 3 -o partac https://aka.doubaocdn.com/s/JVU0SReewS
           curl -L --fail --retry 3 -o partad https://aka.doubaocdn.com/s/Ua4DZtP5kG
           cat partaa partab partac partad > xcode.zip
-          echo "9e419942b08306d690936ef6962784f7  xcode.zip" | md5 -c
+          ACTUAL_MD5=$(md5 -q xcode.zip)
+          echo "xcode.zip md5: $ACTUAL_MD5"
+          test "$ACTUAL_MD5" = "9e419942b08306d690936ef6962784f7"
           unzip -q xcode.zip -d xcode
           rm -f partaa partab partac partad xcode.zip
           ls -lh xcode
@@ -53,6 +55,7 @@ jobs:
       - name: Collect error log on failure
         if: failure()
         run: |
+          touch build.log
           {
             echo "---- errors ----"
             grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
