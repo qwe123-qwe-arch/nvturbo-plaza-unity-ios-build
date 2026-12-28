@@ -1,0 +1,91 @@
+name: Build Unity iOS IPA
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Unity iOS export
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o partaa https://aka.doubaocdn.com/s/QPZUUnXlzF
+          curl -L --fail --retry 3 -o partab https://aka.doubaocdn.com/s/vQRwfmwfuL
+          curl -L --fail --retry 3 -o partac https://aka.doubaocdn.com/s/JVU0SReewS
+          curl -L --fail --retry 3 -o partad https://aka.doubaocdn.com/s/Ua4DZtP5kG
+          cat partaa partab partac partad > xcode.zip
+          echo "9e419942b08306d690936ef6962784f7  xcode.zip" | md5 -c
+          unzip -q xcode.zip -d xcode
+          rm -f partaa partab partac partad xcode.zip
+          ls -lh xcode
+          test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
+
+      - name: Show Xcode
+        run: xcodebuild -version | tee -a build.log
+
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project xcode/Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee -a build.log
+
+      - name: Collect error log on failure
+        if: failure()
+        run: |
+          {
+            echo "---- errors ----"
+            grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
+            echo ""
+            echo "---- tail ----"
+            tail -n 300 build.log || true
+          } > build-error.log
+          ls -lh build-error.log
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP_PATH"
+          echo "App: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -q -r NVTurboPlaza-V1.0.0-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.0-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.0-unsigned.ipa | head -n 12
+
+      - name: Upload IPA to release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NV Turbo 广场 V1.0.0 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.0-unsigned.ipa
+
+      - name: Upload error log to release
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: log-${{ github.run_number }}
+          name: NV Turbo 广场 build-${{ github.run_number }} error log
+          files: build-error.log
