@@ -12,20 +12,39 @@ jobs:
   build:
     runs-on: macos-15-intel
     timeout-minutes: 90
+    env:
+      XCODE_ZIP_MD5: "b03c967b9305ac6de6f24b2217b93b79"
     steps:
       - uses: actions/checkout@v4
 
       - name: Download Unity iOS export
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 -o part00 https://aka.doubaocdn.com/s/BUHS2C2ojK
-          curl -L --fail --retry 3 -o part01 https://aka.doubaocdn.com/s/0J8LGISOre
-          curl -L --fail --retry 3 -o part02 https://aka.doubaocdn.com/s/Tm9i3X5ppw
-          curl -L --fail --retry 3 -o part03 https://aka.doubaocdn.com/s/Oh6FvWTH6l
+          : > download.log
+          : > build.log
+          fetch_part() {
+            local url="$1" out="$2"
+            for attempt in 1 2 3 4 5 6; do
+              echo "== $out attempt $attempt ==" | tee -a download.log
+              rm -f "$out"
+              if curl --http1.1 -L --fail --connect-timeout 20 --speed-limit 10240 --speed-time 60 \
+                   -w "http=%{http_code} size=%{size_download} time=%{time_total}\n" \
+                   -o "$out" "$url" 2>&1 | tee -a download.log; then
+                if [ -s "$out" ]; then return 0; fi
+              fi
+              sleep 3
+            done
+            echo "Failed to download $out" | tee -a download.log
+            return 1
+          }
+          fetch_part https://aka.doubaocdn.com/s/BUHS2C2ojK part00
+          fetch_part https://aka.doubaocdn.com/s/0J8LGISOre part01
+          fetch_part https://aka.doubaocdn.com/s/Tm9i3X5ppw part02
+          fetch_part https://aka.doubaocdn.com/s/Oh6FvWTH6l part03
           cat part00 part01 part02 part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
-          echo "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "b03c967b9305ac6de6f24b2217b93b79"
+          echo "xcode.zip md5: $ACTUAL_MD5 (expected $XCODE_ZIP_MD5)" | tee -a download.log
+          test "$ACTUAL_MD5" = "$XCODE_ZIP_MD5"
           unzip -q xcode.zip -d xcode
           rm -f part00 part01 part02 part03 xcode.zip
           ls -lh xcode
@@ -55,11 +74,15 @@ jobs:
       - name: Collect error log on failure
         if: failure()
         run: |
+          touch download.log build.log
           {
-            echo "---- errors ----"
+            echo "---- download log ----"
+            tail -n 80 download.log || true
+            echo ""
+            echo "---- build errors ----"
             grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
             echo ""
-            echo "---- tail ----"
+            echo "---- build tail ----"
             tail -n 300 build.log || true
           } > build-error.log
           ls -lh build-error.log
