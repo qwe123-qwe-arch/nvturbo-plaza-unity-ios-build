@@ -18,16 +18,16 @@ jobs:
       - name: Download Unity iOS export
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 -o partaa https://aka.doubaocdn.com/s/QPZUUnXlzF
-          curl -L --fail --retry 3 -o partab https://aka.doubaocdn.com/s/vQRwfmwfuL
-          curl -L --fail --retry 3 -o partac https://aka.doubaocdn.com/s/JVU0SReewS
-          curl -L --fail --retry 3 -o partad https://aka.doubaocdn.com/s/Ua4DZtP5kG
-          cat partaa partab partac partad > xcode.zip
+          curl -L --fail --retry 3 -o part00 https://aka.doubaocdn.com/s/BUHS2C2ojK
+          curl -L --fail --retry 3 -o part01 https://aka.doubaocdn.com/s/0J8LGISOre
+          curl -L --fail --retry 3 -o part02 https://aka.doubaocdn.com/s/Tm9i3X5ppw
+          curl -L --fail --retry 3 -o part03 https://aka.doubaocdn.com/s/Oh6FvWTH6l
+          cat part00 part01 part02 part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           echo "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "9e419942b08306d690936ef6962784f7"
+          test "$ACTUAL_MD5" = "b03c967b9305ac6de6f24b2217b93b79"
           unzip -q xcode.zip -d xcode
-          rm -f partaa partab partac partad xcode.zip
+          rm -f part00 part01 part02 part03 xcode.zip
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
 
@@ -55,7 +55,6 @@ jobs:
       - name: Collect error log on failure
         if: failure()
         run: |
-          touch build.log
           {
             echo "---- errors ----"
             grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
@@ -73,17 +72,17 @@ jobs:
           echo "App: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.0-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.0-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.0-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.1-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.1-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.1-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.0 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.0-unsigned.ipa
+          name: NV Turbo 广场 V1.0.1 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.1-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
