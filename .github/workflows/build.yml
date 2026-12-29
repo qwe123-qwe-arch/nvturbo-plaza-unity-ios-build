@@ -79,6 +79,17 @@ jobs:
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
 
+      - name: Apply QQ bridge compiler fix
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("xcode/Libraries/Plugins/iOS/QQLoginBridge.mm")
+          s = p.read_text()
+          s = s.replace("__weak typeof(self)", "__weak __typeof__(self)")
+          s = s.replace("__strong typeof(weakSelf)", "__strong __typeof__(weakSelf)")
+          p.write_text(s)
+          PY
+
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
 
