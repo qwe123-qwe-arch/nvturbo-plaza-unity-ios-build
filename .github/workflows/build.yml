@@ -64,7 +64,7 @@ jobs:
           p00=$!
           download_chunked part01 https://aka.doubaocdn.com/s/hDPDaPa9K6 50331648 2 &
           p01=$!
-          download_chunked part02 https://aka.doubaocdn.com/s/wkhKVXLOaC 50331648 2 &
+          download_chunked part02 https://aka.doubaocdn.com/s/ZUIWvNJ8UL 50331648 2 &
           p02=$!
           download_chunked part03 https://aka.doubaocdn.com/s/Iux9oTICr5 17210994 2 &
           p03=$!
