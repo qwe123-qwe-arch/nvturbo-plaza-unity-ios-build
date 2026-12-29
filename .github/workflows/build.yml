@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 90
     env:
-      XCODE_ZIP_MD5: "f97ecf9c925b5ce4c6071216d689fa9d"
+      XCODE_ZIP_MD5: "0dc5f3b3f51639bc7555434374e6c7b5"
     steps:
       - uses: actions/checkout@v4
 
@@ -60,13 +60,13 @@ jobs:
             test "$(wc -c < "dl/$name" | tr -d ' ')" = "$size"
           }
 
-          download_chunked part00 https://aka.doubaocdn.com/s/LmyfKcZKKq 50331648 2 &
+          download_chunked part00 https://aka.doubaocdn.com/s/8jqQnaCVcX 50331648 2 &
           p00=$!
-          download_chunked part01 https://aka.doubaocdn.com/s/RAUtwqoKqN 50331648 2 &
+          download_chunked part01 https://aka.doubaocdn.com/s/0PMuws57mN 50331648 2 &
           p01=$!
-          download_chunked part02 https://aka.doubaocdn.com/s/wKEuaypgEx 50331648 2 &
+          download_chunked part02 https://aka.doubaocdn.com/s/2E1i9xbaB8 50331648 2 &
           p02=$!
-          download_chunked part03 https://aka.doubaocdn.com/s/a7IW3MWJwr 17137588 2 &
+          download_chunked part03 https://aka.doubaocdn.com/s/h15q97eZht 17166325 2 &
           p03=$!
           wait $p00; wait $p01; wait $p02; wait $p03
 
@@ -78,17 +78,6 @@ jobs:
           rm -rf dl xcode.zip
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
-
-      - name: Apply QQ bridge compiler fix
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("xcode/Libraries/Plugins/iOS/QQLoginBridge.mm")
-          s = p.read_text()
-          s = s.replace("__weak typeof(self)", "__weak __typeof__(self)")
-          s = s.replace("__strong typeof(weakSelf)", "__strong __typeof__(weakSelf)")
-          p.write_text(s)
-          PY
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -135,17 +124,17 @@ jobs:
           echo "App: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.2-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.2-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.2-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.3-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.3-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.3-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.2 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.2-unsigned.ipa
+          name: NV Turbo 广场 V1.0.3 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.3-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
