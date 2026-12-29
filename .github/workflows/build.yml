@@ -36,7 +36,7 @@ jobs:
                 local ok=0
                 for attempt in 1 2 3 4; do
                   rm -f "dl/$name.$i"
-                  if curl --http1.1 -sS -L --fail --connect-timeout 20 --max-time 300 \
+                  if curl --http1.1 -sS -L --fail --connect-timeout 20 --max-time 120 \
                        -r "$start-$end" -o "dl/$name.$i" "$url"; then
                     local got
                     got=$(wc -c < "dl/$name.$i" | tr -d ' ')
@@ -60,13 +60,13 @@ jobs:
             test "$(wc -c < "dl/$name" | tr -d ' ')" = "$size"
           }
 
-          download_chunked part00 https://aka.doubaocdn.com/s/LmyfKcZKKq 50331648 8 &
+          download_chunked part00 https://aka.doubaocdn.com/s/LmyfKcZKKq 50331648 2 &
           p00=$!
-          download_chunked part01 https://aka.doubaocdn.com/s/RAUtwqoKqN 50331648 8 &
+          download_chunked part01 https://aka.doubaocdn.com/s/RAUtwqoKqN 50331648 2 &
           p01=$!
-          download_chunked part02 https://aka.doubaocdn.com/s/wKEuaypgEx 50331648 8 &
+          download_chunked part02 https://aka.doubaocdn.com/s/wKEuaypgEx 50331648 2 &
           p02=$!
-          download_chunked part03 https://aka.doubaocdn.com/s/a7IW3MWJwr 17137588 8 &
+          download_chunked part03 https://aka.doubaocdn.com/s/a7IW3MWJwr 17137588 2 &
           p03=$!
           wait $p00; wait $p01; wait $p02; wait $p03
 
