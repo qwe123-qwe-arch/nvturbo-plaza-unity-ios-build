@@ -51,24 +51,27 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/jLgoYWfPIq \
-            https://aka.doubaocdn.com/s/Juq0mme9zg
+            https://aka.doubaocdn.com/s/yPaDyWJp2F \
+            https://aka.doubaocdn.com/s/VPspggnzxE
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/MdKdiGyhoU \
-            https://aka.doubaocdn.com/s/dtfwIOZEdL
+            https://aka.doubaocdn.com/s/5tv7rmqvHD \
+            https://aka.doubaocdn.com/s/Wc67pW4ciU \
+            https://aka.doubaocdn.com/s/JbH1kkBW6H \
+            https://aka.doubaocdn.com/s/rECOnUwwtA \
+            https://aka.doubaocdn.com/s/I2rJY5Twco
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/gRdt8tr78P \
-            https://aka.doubaocdn.com/s/aws3RBo3wN \
-            https://aka.doubaocdn.com/s/2OWVCjZutj
-          fetch part03 17409400 \
-            https://aka.doubaocdn.com/s/pyyiF6DKHU \
-            https://aka.doubaocdn.com/s/a6xEDc4hRs \
-            https://aka.doubaocdn.com/s/9wYvUTvbqy
+            https://aka.doubaocdn.com/s/CeR7qYSzDY
+          fetch part03 17409475 \
+            https://aka.doubaocdn.com/s/5SUDSMUAP2 \
+            https://aka.doubaocdn.com/s/6nFwvTUVvP \
+            https://aka.doubaocdn.com/s/VyNnoAWvKL \
+            https://aka.doubaocdn.com/s/nqfZXs5WgG \
+            https://aka.doubaocdn.com/s/ieHl7GsLXM
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "eebd7c0189d8a37ec186b21e3c77e0be"
+          test "$ACTUAL_MD5" = "59de79bcb6fa460f19ade3a81d0bb6b8"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
@@ -76,8 +79,8 @@ jobs:
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "effectWithStyle" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.0.8" xcode/Info.plist
-          echo "V1.0.8 export verified"
+          grep -q "1.0.9" xcode/Info.plist
+          echo "V1.0.9 export verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -120,17 +123,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.8-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.8-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.8-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.9-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.9-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.9-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.8 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.8-unsigned.ipa
+          name: NV Turbo 广场 V1.0.9 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.9-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
