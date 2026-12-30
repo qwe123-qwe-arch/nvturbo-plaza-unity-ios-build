@@ -51,27 +51,21 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/yPaDyWJp2F \
-            https://aka.doubaocdn.com/s/VPspggnzxE
+            https://aka.doubaocdn.com/s/3WDghUrXrR \
+            https://aka.doubaocdn.com/s/yyermBXL6t
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/5tv7rmqvHD \
-            https://aka.doubaocdn.com/s/Wc67pW4ciU \
-            https://aka.doubaocdn.com/s/JbH1kkBW6H \
-            https://aka.doubaocdn.com/s/rECOnUwwtA \
-            https://aka.doubaocdn.com/s/I2rJY5Twco
+            https://aka.doubaocdn.com/s/dd8GfLKtPw \
+            https://aka.doubaocdn.com/s/NrcavkFWs3
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/CeR7qYSzDY
-          fetch part03 17409475 \
-            https://aka.doubaocdn.com/s/5SUDSMUAP2 \
-            https://aka.doubaocdn.com/s/6nFwvTUVvP \
-            https://aka.doubaocdn.com/s/VyNnoAWvKL \
-            https://aka.doubaocdn.com/s/nqfZXs5WgG \
-            https://aka.doubaocdn.com/s/ieHl7GsLXM
+            https://aka.doubaocdn.com/s/8HstWfMJcS \
+            https://aka.doubaocdn.com/s/tZKm5tk1lu
+          fetch part03 17409485 \
+            https://aka.doubaocdn.com/s/pEwtGD088x
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "59de79bcb6fa460f19ade3a81d0bb6b8"
+          test "$ACTUAL_MD5" = "9e1fed89df1c629ba8fe8f0f7c41a501"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
@@ -79,8 +73,8 @@ jobs:
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "effectWithStyle" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.0.9" xcode/Info.plist
-          echo "V1.0.9 export verified"
+          grep -q "1.1.0" xcode/Info.plist
+          echo "V1.1.0 export verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -123,17 +117,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.9-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.9-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.9-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.1.0-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.1.0-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.1.0-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.9 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.9-unsigned.ipa
+          name: NV Turbo 广场 V1.1.0 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.1.0-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
