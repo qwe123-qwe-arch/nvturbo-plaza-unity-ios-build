@@ -24,7 +24,10 @@ jobs:
           : > build.log
 
           download_chunked() {
-            local name="$1" url="$2" size="$3" n="$4"
+            local name="$1" size="$2" n="$3"
+            shift 3
+            local urls=("$@")
+            local nurls=${#urls[@]}
             local chunk=$(( (size + n - 1) / n ))
             local pids=()
             for i in $(seq 0 $((n - 1))); do
@@ -33,18 +36,23 @@ jobs:
                 local end=$(( start + chunk - 1 ))
                 if [ "$end" -ge "$size" ]; then end=$(( size - 1 )); fi
                 local expect=$(( end - start + 1 ))
-                local ok=0
+                local ok=0 got=0
                 for attempt in 1 2 3 4; do
+                  local uidx=$(( (attempt - 1) % nurls ))
+                  local attempt_url="${urls[$uidx]}"
                   rm -f "dl/$name.$i"
-                  if curl --http1.1 -sS -L --fail --connect-timeout 20 --max-time 120 \
-                       -r "$start-$end" -o "dl/$name.$i" "$url"; then
-                    local got
-                    got=$(wc -c < "dl/$name.$i" | tr -d ' ')
-                    if [ "$got" = "$expect" ]; then ok=1; break; fi
+                  got=0
+                  if curl --http1.1 -sS -L --fail --connect-timeout 15 --max-time 180 \
+                       -r "$start-$end" -o "dl/$name.$i" "$attempt_url"; then
+                    if [ -f "dl/$name.$i" ]; then
+                      got=$(wc -c < "dl/$name.$i" | tr -d ' ')
+                    fi
+                    if [ "$got" = "$expect" ]; then ok=1; fi
                   fi
+                  echo "$name.$i $start-$end attempt=$attempt host=$(echo "$attempt_url" | sed -E 's#https://aka.doubaocdn.com/s/(.{2}).*#\1#') ok=$ok got=$got expect=$expect" >> "dl/$name.log"
+                  if [ "$ok" = "1" ]; then break; fi
                   sleep 2
                 done
-                echo "$name.$i $start-$end ok=$ok" >> "dl/$name.log"
                 [ "$ok" = "1" ]
               ) &
               pids+=($!)
@@ -60,15 +68,32 @@ jobs:
             test "$(wc -c < "dl/$name" | tr -d ' ')" = "$size"
           }
 
-          download_chunked part00 https://aka.doubaocdn.com/s/SVIRxJXcrW 50331648 2 &
+          download_chunked part00 50331648 2 \
+            https://aka.doubaocdn.com/s/FqfwAPMkHf \
+            https://aka.doubaocdn.com/s/SVIRxJXcrW \
+            https://aka.doubaocdn.com/s/fVs1u68ng5 &
           p00=$!
-          download_chunked part01 https://aka.doubaocdn.com/s/LFPuPfWOU8 50331648 2 &
+          download_chunked part01 50331648 2 \
+            https://aka.doubaocdn.com/s/HUIT5UUZ4k \
+            https://aka.doubaocdn.com/s/Twf6r7mIcj \
+            https://aka.doubaocdn.com/s/LFPuPfWOU8 &
           p01=$!
-          download_chunked part02 https://aka.doubaocdn.com/s/2bm0Q4wekC 50331648 2 &
+          download_chunked part02 50331648 2 \
+            https://aka.doubaocdn.com/s/j5oeMR6OvZ \
+            https://aka.doubaocdn.com/s/vXHZGQLlWF \
+            https://aka.doubaocdn.com/s/Aexj9jDHxC &
           p02=$!
-          download_chunked part03 https://aka.doubaocdn.com/s/l1OWllGUcO 17408608 2 &
+          download_chunked part03 17408608 2 \
+            https://aka.doubaocdn.com/s/BcAL3oBL16 \
+            https://aka.doubaocdn.com/s/xq5qV3YKiU \
+            https://aka.doubaocdn.com/s/l1OWllGUcO &
           p03=$!
-          wait $p00; wait $p01; wait $p02; wait $p03
+          fail=0
+          wait $p00 || fail=1
+          wait $p01 || fail=1
+          wait $p02 || fail=1
+          wait $p03 || fail=1
+          if [ "$fail" != "0" ]; then echo "download failed"; exit 1; fi
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
