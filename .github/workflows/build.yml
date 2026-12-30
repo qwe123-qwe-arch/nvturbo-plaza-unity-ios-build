@@ -22,82 +22,52 @@ jobs:
           set -euo pipefail
           rm -rf dl && mkdir -p dl
           : > build.log
+          log() { echo "$(date -u +%H:%M:%S) $*" | tee -a build.log; }
+          log "[dl] start pwd=$(pwd)"
 
-          download_chunked() {
-            local name="$1" size="$2" n="$3"
-            shift 3
-            local urls=("$@")
-            local nurls=${#urls[@]}
-            local chunk=$(( (size + n - 1) / n ))
-            local pids=()
-            for i in $(seq 0 $((n - 1))); do
-              (
-                local start=$(( i * chunk ))
-                local end=$(( start + chunk - 1 ))
-                if [ "$end" -ge "$size" ]; then end=$(( size - 1 )); fi
-                local expect=$(( end - start + 1 ))
-                local ok=0 got=0
-                for attempt in 1 2 3 4; do
-                  local uidx=$(( (attempt - 1) % nurls ))
-                  local attempt_url="${urls[$uidx]}"
-                  rm -f "dl/$name.$i"
-                  got=0
-                  if curl --http1.1 -sS -L --fail --connect-timeout 15 --max-time 180 \
-                       -r "$start-$end" -o "dl/$name.$i" "$attempt_url"; then
-                    if [ -f "dl/$name.$i" ]; then
-                      got=$(wc -c < "dl/$name.$i" | tr -d ' ')
-                    fi
-                    if [ "$got" = "$expect" ]; then ok=1; fi
-                  fi
-                  echo "$name.$i $start-$end attempt=$attempt host=$(echo "$attempt_url" | sed -E 's#https://aka.doubaocdn.com/s/(.{2}).*#\1#') ok=$ok got=$got expect=$expect" >> "dl/$name.log"
-                  if [ "$ok" = "1" ]; then break; fi
-                  sleep 2
-                done
-                [ "$ok" = "1" ]
-              ) &
-              pids+=($!)
+          fetch() {
+            local name="$1" size="$2"
+            shift 2
+            local u rc got
+            for u in "$@"; do
+              log "[$name] try $u"
+              rm -f "dl/$name.part"
+              rc=0
+              curl -4 --http1.1 -sS -L --fail --connect-timeout 20 --max-time 420 \
+                --speed-limit 1024 --speed-time 60 \
+                -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
+                -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
+              log "[$name] curl rc=$rc"
+              if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
+                got=$(wc -c < "dl/$name.part" | tr -d ' ')
+                log "[$name] got=$got expected=$size"
+                if [ "$got" = "$size" ]; then
+                  mv "dl/$name.part" "dl/$name"
+                  log "[$name] OK"
+                  return 0
+                fi
+              fi
             done
-            local fail=0
-            for p in "${pids[@]}"; do wait "$p" || fail=1; done
-            if [ "$fail" != "0" ]; then
-              cat "dl/$name.log" || true
-              return 1
-            fi
-            for i in $(seq 0 $((n - 1))); do cat "dl/$name.$i"; done > "dl/$name"
-            echo "$name assembled: $(wc -c < "dl/$name" | tr -d ' ') bytes (expected $size)"
-            test "$(wc -c < "dl/$name" | tr -d ' ')" = "$size"
+            log "[$name] FAILED"
+            return 1
           }
 
-          download_chunked part00 50331648 2 \
+          fetch part00 50331648 \
             https://aka.doubaocdn.com/s/FqfwAPMkHf \
-            https://aka.doubaocdn.com/s/SVIRxJXcrW \
-            https://aka.doubaocdn.com/s/fVs1u68ng5 &
-          p00=$!
-          download_chunked part01 50331648 2 \
+            https://aka.doubaocdn.com/s/SVIRxJXcrW
+          fetch part01 50331648 \
             https://aka.doubaocdn.com/s/HUIT5UUZ4k \
-            https://aka.doubaocdn.com/s/Twf6r7mIcj \
-            https://aka.doubaocdn.com/s/LFPuPfWOU8 &
-          p01=$!
-          download_chunked part02 50331648 2 \
+            https://aka.doubaocdn.com/s/Twf6r7mIcj
+          fetch part02 50331648 \
             https://aka.doubaocdn.com/s/j5oeMR6OvZ \
-            https://aka.doubaocdn.com/s/vXHZGQLlWF \
-            https://aka.doubaocdn.com/s/Aexj9jDHxC &
-          p02=$!
-          download_chunked part03 17408608 2 \
+            https://aka.doubaocdn.com/s/vXHZGQLlWF
+          fetch part03 17408608 \
             https://aka.doubaocdn.com/s/BcAL3oBL16 \
-            https://aka.doubaocdn.com/s/xq5qV3YKiU \
-            https://aka.doubaocdn.com/s/l1OWllGUcO &
-          p03=$!
-          fail=0
-          wait $p00 || fail=1
-          wait $p01 || fail=1
-          wait $p02 || fail=1
-          wait $p03 || fail=1
-          if [ "$fail" != "0" ]; then echo "download failed"; exit 1; fi
+            https://aka.doubaocdn.com/s/xq5qV3YKiU
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
-          echo "xcode.zip md5: $ACTUAL_MD5 (expected $XCODE_ZIP_MD5)"
+          log "xcode.zip md5: $ACTUAL_MD5 (expected $XCODE_ZIP_MD5)"
           test "$ACTUAL_MD5" = "$XCODE_ZIP_MD5"
           unzip -q xcode.zip -d xcode
           rm -rf dl xcode.zip
@@ -130,8 +100,14 @@ jobs:
         run: |
           touch build.log
           {
+            echo "cwd=$(pwd)"
+            ls -la
+            ls -la dl || true
             echo "---- download chunks ----"
             for f in dl/*.log; do [ -f "$f" ] && { echo "== $f =="; cat "$f"; }; done || true
+            echo ""
+            echo "---- build log so far ----"
+            tail -n 120 build.log || true
             echo ""
             echo "---- build errors ----"
             grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
