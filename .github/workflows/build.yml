@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 90
     env:
-      XCODE_ZIP_MD5: "007018e442cf6ba0aca3eaaefdcace6e"
+      XCODE_ZIP_MD5: "d241b4bf063fb3e1d00de247092bfeeb"
     steps:
       - uses: actions/checkout@v4
 
@@ -53,17 +53,18 @@ jobs:
           }
 
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/sOIOwRT1UO \
-            https://aka.doubaocdn.com/s/FqfwAPMkHf
+            https://aka.doubaocdn.com/s/AltkOdiwLv \
+            https://aka.doubaocdn.com/s/pUdZSbbYOu
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/HUIT5UUZ4k \
-            https://aka.doubaocdn.com/s/Twf6r7mIcj
+            https://aka.doubaocdn.com/s/H9PofdMqgA \
+            https://aka.doubaocdn.com/s/aASzJ0Uo0j
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/j5oeMR6OvZ \
-            https://aka.doubaocdn.com/s/vXHZGQLlWF
-          fetch part03 17408608 \
-            https://aka.doubaocdn.com/s/BcAL3oBL16 \
-            https://aka.doubaocdn.com/s/xq5qV3YKiU
+            https://aka.doubaocdn.com/s/cLUsaVxHl3 \
+            https://aka.doubaocdn.com/s/3vkvMN5NBp
+          fetch part03 17408997 \
+            https://aka.doubaocdn.com/s/WSH4oaqixn \
+            https://aka.doubaocdn.com/s/mPtbE8uZCm \
+            https://aka.doubaocdn.com/s/oP72xZcviJ
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
@@ -75,6 +76,9 @@ jobs:
           rm -rf dl xcode.zip xcode_unzip
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
+          grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -A1 CFBundleShortVersionString xcode/Info.plist | grep -q "1.0.7"
+          echo "glass bridge + version 1.0.7 verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -127,17 +131,17 @@ jobs:
           echo "App: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.6-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.6-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.6-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.7-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.7-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.7-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.6 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.6-unsigned.ipa
+          name: NV Turbo 广场 V1.0.7 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.7-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
