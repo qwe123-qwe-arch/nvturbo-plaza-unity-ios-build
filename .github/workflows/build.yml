@@ -12,19 +12,16 @@ jobs:
   build:
     runs-on: macos-15-intel
     timeout-minutes: 90
-    env:
-      XCODE_ZIP_MD5: "d241b4bf063fb3e1d00de247092bfeeb"
     steps:
       - uses: actions/checkout@v4
 
       - name: Download Unity iOS export
         run: |
           set -euo pipefail
-          rm -rf dl && mkdir -p dl
+          mkdir -p dl
           : > build.log
           log() { echo "$(date -u +%H:%M:%S) $*" | tee -a build.log; }
-          log "[dl] start pwd=$(pwd)"
-
+          log "[dl] start"
           fetch() {
             local name="$1" size="$2"
             shift 2
@@ -38,53 +35,49 @@ jobs:
                   --speed-limit 300000 --speed-time 15 \
                   -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
                   -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
-                log "[$name] curl rc=$rc"
                 if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
                   got=$(wc -c < "dl/$name.part" | tr -d ' ')
-                  log "[$name] got=$got expected=$size"
+                  log "[$name] got=$got/$size"
                   if [ "$got" = "$size" ]; then
                     mv "dl/$name.part" "dl/$name"
                     log "[$name] OK"
                     return 0
                   fi
                 fi
+                log "[$name] fail rc=$rc"
               done
             done
             log "[$name] FAILED"
             return 1
           }
-
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/AltkOdiwLv \
-            https://aka.doubaocdn.com/s/pUdZSbbYOu
+            https://aka.doubaocdn.com/s/jLgoYWfPIq \
+            https://aka.doubaocdn.com/s/Juq0mme9zg
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/H9PofdMqgA \
-            https://aka.doubaocdn.com/s/aASzJ0Uo0j
+            https://aka.doubaocdn.com/s/MdKdiGyhoU \
+            https://aka.doubaocdn.com/s/dtfwIOZEdL
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/cLUsaVxHl3 \
-            https://aka.doubaocdn.com/s/3vkvMN5NBp
-          fetch part03 17408997 \
-            https://aka.doubaocdn.com/s/WSH4oaqixn \
-            https://aka.doubaocdn.com/s/mPtbE8uZCm \
-            https://aka.doubaocdn.com/s/oP72xZcviJ
+            https://aka.doubaocdn.com/s/gRdt8tr78P \
+            https://aka.doubaocdn.com/s/aws3RBo3wN \
+            https://aka.doubaocdn.com/s/2OWVCjZutj
+          fetch part03 17409400 \
+            https://aka.doubaocdn.com/s/pyyiF6DKHU \
+            https://aka.doubaocdn.com/s/a6xEDc4hRs \
+            https://aka.doubaocdn.com/s/9wYvUTvbqy
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
-          log "xcode.zip md5: $ACTUAL_MD5 (expected $XCODE_ZIP_MD5)"
-          test "$ACTUAL_MD5" = "$XCODE_ZIP_MD5"
+          log "xcode.zip md5: $ACTUAL_MD5"
+          test "$ACTUAL_MD5" = "eebd7c0189d8a37ec186b21e3c77e0be"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
-          sed -i '' \
-            -e 's/@try {/if ([effect respondsToSelector:NSSelectorFromString(@"setInteractive:")]) {/' \
-            -e 's/} @catch (NSException \*e) {}/}/' \
-            xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.0.7" xcode/Info.plist
-          echo "glass bridge + version 1.0.7 verified"
+          grep -q "effectWithStyle" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "1.0.8" xcode/Info.plist
+          echo "V1.0.8 export verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -110,11 +103,9 @@ jobs:
       - name: Collect error log on failure
         if: failure()
         run: |
-          touch build.log
           {
             echo "cwd=$(pwd)"
             ls -la
-            ls -la dl || true
             echo "---- build log ----"
             tail -n 400 build.log || true
             echo "---- errors ----"
@@ -127,20 +118,19 @@ jobs:
           set -euo pipefail
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
           test -n "$APP_PATH"
-          echo "App: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.7-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.7-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.7-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.8-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.8-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.8-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.7 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.7-unsigned.ipa
+          name: NV Turbo 广场 V1.0.8 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.8-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
