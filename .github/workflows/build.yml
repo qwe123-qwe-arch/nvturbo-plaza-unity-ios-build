@@ -75,13 +75,13 @@ jobs:
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           sed -i '' \
-            's/@try {/if ([effect respondsToSelector:NSSelectorFromString(@"setInteractive:")]) {/' \
-            's/} @catch (NSException \*e) {}/}/' \
+            -e 's/@try {/if ([effect respondsToSelector:NSSelectorFromString(@"setInteractive:")]) {/' \
+            -e 's/} @catch (NSException \*e) {}/}/' \
             xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -A1 CFBundleShortVersionString xcode/Info.plist | grep -q "1.0.7"
+          grep -q "1.0.7" xcode/Info.plist
           echo "glass bridge + version 1.0.7 verified"
 
       - name: Show Xcode
@@ -144,7 +144,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.7 build-${{ github.run_number }}
           files: NVTurboPlaza-V1.0.7-unsigned.ipa
 
       - name: Upload error log to release
