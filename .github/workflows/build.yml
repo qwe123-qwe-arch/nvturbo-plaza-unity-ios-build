@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 90
     env:
-      XCODE_ZIP_MD5: "4b621aaf6ce30ce8e23c4b3f45ee8a5a"
+      XCODE_ZIP_MD5: "007018e442cf6ba0aca3eaaefdcace6e"
     steps:
       - uses: actions/checkout@v4
 
@@ -60,13 +60,13 @@ jobs:
             test "$(wc -c < "dl/$name" | tr -d ' ')" = "$size"
           }
 
-          download_chunked part00 https://aka.doubaocdn.com/s/e1SzPTWI8K 50331648 2 &
+          download_chunked part00 https://aka.doubaocdn.com/s/SVIRxJXcrW 50331648 2 &
           p00=$!
-          download_chunked part01 https://aka.doubaocdn.com/s/mU8n9awKcJ 50331648 2 &
+          download_chunked part01 https://aka.doubaocdn.com/s/LFPuPfWOU8 50331648 2 &
           p01=$!
-          download_chunked part02 https://aka.doubaocdn.com/s/TIM8Asdulu 50331648 2 &
+          download_chunked part02 https://aka.doubaocdn.com/s/2bm0Q4wekC 50331648 2 &
           p02=$!
-          download_chunked part03 https://aka.doubaocdn.com/s/9j0GS73mDI 17383690 2 &
+          download_chunked part03 https://aka.doubaocdn.com/s/l1OWllGUcO 17408608 2 &
           p03=$!
           wait $p00; wait $p01; wait $p02; wait $p03
 
@@ -124,17 +124,17 @@ jobs:
           echo "App: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.0.5-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.0.5-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.0.5-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.0.6-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.0.6-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.0.6-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.0.5 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.0.5-unsigned.ipa
+          name: NV Turbo 广场 V1.0.6 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.0.6-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
