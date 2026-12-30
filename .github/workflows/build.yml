@@ -53,8 +53,8 @@ jobs:
           }
 
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/FqfwAPMkHf \
-            https://aka.doubaocdn.com/s/SVIRxJXcrW
+            https://aka.doubaocdn.com/s/sOIOwRT1UO \
+            https://aka.doubaocdn.com/s/FqfwAPMkHf
           fetch part01 50331648 \
             https://aka.doubaocdn.com/s/HUIT5UUZ4k \
             https://aka.doubaocdn.com/s/Twf6r7mIcj
@@ -69,8 +69,10 @@ jobs:
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5 (expected $XCODE_ZIP_MD5)"
           test "$ACTUAL_MD5" = "$XCODE_ZIP_MD5"
-          unzip -q xcode.zip -d xcode
-          rm -rf dl xcode.zip
+          rm -rf xcode xcode_unzip
+          unzip -q xcode.zip -d xcode_unzip
+          mv xcode_unzip/iOS xcode
+          rm -rf dl xcode.zip xcode_unzip
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
 
