@@ -31,8 +31,8 @@ jobs:
                 log "[$name] try $attempt $u"
                 rm -f "dl/$name.part"
                 rc=0
-                curl -4 --http1.1 -sS -L --fail --connect-timeout 15 --max-time 240 \
-                  --speed-limit 300000 --speed-time 20 \
+                curl -4 --http1.1 -sS -L --fail --connect-timeout 15 --max-time 300 \
+                  --speed-limit 200000 --speed-time 25 \
                   -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
                   -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
                 if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
@@ -53,10 +53,13 @@ jobs:
           fetch part00 50331648 \
             https://aka.doubaocdn.com/s/RyOwUqHtoc
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/HDyhN1z7Cg
+            https://aka.doubaocdn.com/s/HDyhN1z7Cg \
+            https://aka.doubaocdn.com/s/9sfEtODUpg
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/1YdhCBeVOs
+            https://aka.doubaocdn.com/s/uXI9LjK022 \
+            https://aka.doubaocdn.com/s/694ffVPJFZ
           fetch part03 17415413 \
+            https://aka.doubaocdn.com/s/EtVh4vTy4A \
             https://aka.doubaocdn.com/s/ylO8vlBIIO
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
