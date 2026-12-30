@@ -74,6 +74,10 @@ jobs:
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
+          sed -i '' \
+            's/@try {/if ([effect respondsToSelector:NSSelectorFromString(@"setInteractive:")]) {/' \
+            's/} @catch (NSException \*e) {}/}/' \
+            xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           ls -lh xcode
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
