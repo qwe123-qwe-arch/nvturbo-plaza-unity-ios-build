@@ -28,25 +28,27 @@ jobs:
           fetch() {
             local name="$1" size="$2"
             shift 2
-            local u rc got
-            for u in "$@"; do
-              log "[$name] try $u"
-              rm -f "dl/$name.part"
-              rc=0
-              curl -4 --http1.1 -sS -L --fail --connect-timeout 20 --max-time 420 \
-                --speed-limit 1024 --speed-time 60 \
-                -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
-                -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
-              log "[$name] curl rc=$rc"
-              if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
-                got=$(wc -c < "dl/$name.part" | tr -d ' ')
-                log "[$name] got=$got expected=$size"
-                if [ "$got" = "$size" ]; then
-                  mv "dl/$name.part" "dl/$name"
-                  log "[$name] OK"
-                  return 0
+            local u rc got attempt
+            for attempt in 1 2 3 4; do
+              for u in "$@"; do
+                log "[$name] try $attempt $u"
+                rm -f "dl/$name.part"
+                rc=0
+                curl -4 --http1.1 -sS -L --fail --connect-timeout 15 --max-time 120 \
+                  --speed-limit 300000 --speed-time 15 \
+                  -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
+                  -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
+                log "[$name] curl rc=$rc"
+                if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
+                  got=$(wc -c < "dl/$name.part" | tr -d ' ')
+                  log "[$name] got=$got expected=$size"
+                  if [ "$got" = "$size" ]; then
+                    mv "dl/$name.part" "dl/$name"
+                    log "[$name] OK"
+                    return 0
+                  fi
                 fi
-              fi
+              done
             done
             log "[$name] FAILED"
             return 1
@@ -113,17 +115,10 @@ jobs:
             echo "cwd=$(pwd)"
             ls -la
             ls -la dl || true
-            echo "---- download chunks ----"
-            for f in dl/*.log; do [ -f "$f" ] && { echo "== $f =="; cat "$f"; }; done || true
-            echo ""
-            echo "---- build log so far ----"
-            tail -n 120 build.log || true
-            echo ""
-            echo "---- build errors ----"
+            echo "---- build log ----"
+            tail -n 400 build.log || true
+            echo "---- errors ----"
             grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
-            echo ""
-            echo "---- build tail ----"
-            tail -n 300 build.log || true
           } > build-error.log
           ls -lh build-error.log
 
@@ -144,6 +139,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
+          name: NV Turbo 广场 V1.0.7 build-${{ github.run_number }}
           files: NVTurboPlaza-V1.0.7-unsigned.ipa
 
       - name: Upload error log to release
