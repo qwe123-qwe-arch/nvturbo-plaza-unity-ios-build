@@ -31,8 +31,8 @@ jobs:
                 log "[$name] try $attempt $u"
                 rm -f "dl/$name.part"
                 rc=0
-                curl -4 --http1.1 -sS -L --fail --connect-timeout 15 --max-time 300 \
-                  --speed-limit 200000 --speed-time 25 \
+                curl -4 --http1.1 -sS -L --fail --connect-timeout 15 --max-time 600 \
+                  --speed-limit 100000 --speed-time 30 \
                   -w "http=%{http_code} ip=%{remote_ip} bytes=%{size_download} time=%{time_total}\n" \
                   -o "dl/$name.part" "$u" >> build.log 2>&1 || rc=$?
                 if [ "$rc" = "0" ] && [ -f "dl/$name.part" ]; then
@@ -51,30 +51,29 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/RyOwUqHtoc
+            https://aka.doubaocdn.com/s/5Ugq8TQuwD \
+            https://aka.doubaocdn.com/s/xC8mnDVRKD
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/HDyhN1z7Cg \
-            https://aka.doubaocdn.com/s/9sfEtODUpg
+            https://aka.doubaocdn.com/s/zi5SVgyVll \
+            https://aka.doubaocdn.com/s/n8wicFVeZa
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/uXI9LjK022 \
-            https://aka.doubaocdn.com/s/694ffVPJFZ
-          fetch part03 17415413 \
-            https://aka.doubaocdn.com/s/EtVh4vTy4A \
-            https://aka.doubaocdn.com/s/ylO8vlBIIO
+            https://aka.doubaocdn.com/s/TI4HOOG6eb
+          fetch part03 17415675 \
+            https://aka.doubaocdn.com/s/FYTfjcF9tX
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "22f0ed062d45640fba8de773d71da906"
+          test "$ACTUAL_MD5" = "44d7a605bc30a7711d14a636dc4cfc08"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "effectWithStyle" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.3.0" xcode/Info.plist
-          echo "V1.3.0 export verified"
+          grep -q "barWrap" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "1.4.0" xcode/Info.plist
+          echo "V1.4.0 export verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -117,17 +116,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.3.0-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.3.0-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.3.0-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.4.0-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.4.0-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.4.0-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.3.0 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.3.0-unsigned.ipa
+          name: NV Turbo 广场 V1.4.0 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.4.0-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
