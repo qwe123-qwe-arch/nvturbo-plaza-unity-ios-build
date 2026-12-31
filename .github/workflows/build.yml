@@ -123,10 +123,13 @@ jobs:
           {
             echo "cwd=$(pwd)"
             ls -la
-            echo "---- build log ----"
-            tail -n 400 build.log || true
-            echo "---- errors ----"
-            grep -n -i -E "error:|fatal|failed|BUILD FAILED" build.log | head -n 250 || true
+            echo "---- build products ----"
+            ls -lh build/Build/Products/Release-iphoneos/ 2>&1 | head -n 60 || true
+            find build -name 'libGameAssembly.a' -exec ls -lh {} \; 2>&1 || true
+            echo "---- il2cpp / errors ----"
+            grep -n -i -E "error|il2cpp|abort|assert|exception|failed|unable|denied" build.log | head -n 500 || true
+            echo "---- build log tail ----"
+            tail -n 1500 build.log || true
           } > build-error.log
           ls -lh build-error.log
 
