@@ -51,29 +51,26 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/5Ugq8TQuwD \
-            https://aka.doubaocdn.com/s/xC8mnDVRKD
+            https://aka.doubaocdn.com/s/EPqt2Xwhq5
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/zi5SVgyVll \
-            https://aka.doubaocdn.com/s/n8wicFVeZa
+            https://aka.doubaocdn.com/s/Jiqumhuf7U
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/TI4HOOG6eb
-          fetch part03 17415675 \
-            https://aka.doubaocdn.com/s/FYTfjcF9tX
+            https://aka.doubaocdn.com/s/XVZKZOg9Nt
+          fetch part03 17415688 \
+            https://aka.doubaocdn.com/s/VL7hBuRVBI
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "44d7a605bc30a7711d14a636dc4cfc08"
+          test "$ACTUAL_MD5" = "3965c2bf0cc005a72bd6831f9c920565"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "barWrap" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.4.0" xcode/Info.plist
-          echo "V1.4.0 export verified"
+          grep -q "1.5.0" xcode/Info.plist
+          echo "V1.5.0 export verified"
 
       - name: Show Xcode
         run: xcodebuild -version | tee -a build.log
@@ -116,17 +113,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.4.0-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.4.0-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.4.0-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.5.0-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.5.0-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.5.0-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.4.0 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.4.0-unsigned.ipa
+          name: NV Turbo 广场 V1.5.0 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.5.0-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
