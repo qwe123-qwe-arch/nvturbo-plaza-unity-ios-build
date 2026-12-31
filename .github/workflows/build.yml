@@ -91,12 +91,12 @@ jobs:
 
       - name: Patch Xcode project for Xcode 26
         run: |
-          python3 - <<'PY2'
+          python3 - <<'PY2' >> build.log 2>&1
           p = 'xcode/Unity-iPhone.xcodeproj/project.pbxproj'
           lines = open(p, encoding='utf-8').readlines()
           out = [l for l in lines if '$CONFIGURATION_BUILD_DIR/il2cpp.a' not in l]
           removed = len(lines) - len(out)
-          assert removed == 2, f'expected 2 il2cpp.a flags, removed {removed}'
+          assert removed == 4, f'expected 4 il2cpp.a flags, removed {removed}'
           open(p, 'w', encoding='utf-8').writelines(out)
           print('removed stale il2cpp.a linker flags:', removed)
           PY2
