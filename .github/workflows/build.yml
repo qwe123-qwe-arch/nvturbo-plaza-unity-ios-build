@@ -51,33 +51,30 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/5eHqON6XFh \
-            https://aka.doubaocdn.com/s/3xpDU6R0cT \
-            https://aka.doubaocdn.com/s/tB1sUC01lZ
+            https://aka.doubaocdn.com/s/3umH4ZmmNc \
+            https://aka.doubaocdn.com/s/r10FVoCi6J
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/Etnr2VX7Q9 \
-            https://aka.doubaocdn.com/s/zEb0mrLWPs \
-            https://aka.doubaocdn.com/s/Il36VMClZc
+            https://aka.doubaocdn.com/s/iqstZnkYqe \
+            https://aka.doubaocdn.com/s/nRHUnA0esw
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/e6xRzEDywV \
-            https://aka.doubaocdn.com/s/qNkcMgbJ2N \
-            https://aka.doubaocdn.com/s/sTeE9RTZB1 \
-            https://aka.doubaocdn.com/s/gik6YKdbQb
-          fetch part03 17580327 \
-            https://aka.doubaocdn.com/s/c3sMDDk0OU
+            https://aka.doubaocdn.com/s/rz4hxYgIZX \
+            https://aka.doubaocdn.com/s/FTAbV1jYy3
+          fetch part03 21963368 \
+            https://aka.doubaocdn.com/s/abfbjBEvAS \
+            https://aka.doubaocdn.com/s/Unn4Wzz4yN
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "1e26217cbafe8ae8c752669bf671d92f"
+          test "$ACTUAL_MD5" = "5dd9e32f200f4f487eb8af71d7286429"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffectStyleRegular" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.6.0" xcode/Info.plist
-          echo "V1.6.0 export verified"
+          grep -q "1.7.0" xcode/Info.plist
+          echo "V1.7.0 export verified"
 
       - name: Select Xcode 26
         run: |
@@ -140,17 +137,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.6.0-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.6.0-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.6.0-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.7.0-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.7.0-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.7.0-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.6.0 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.6.0-unsigned.ipa
+          name: NV Turbo 广场 V1.7.0 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.7.0-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
