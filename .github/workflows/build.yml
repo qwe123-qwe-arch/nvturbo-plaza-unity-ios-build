@@ -51,22 +51,22 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/47QBg7lvo0 \
-            https://aka.doubaocdn.com/s/W5B7QKBuJo
+            https://aka.doubaocdn.com/s/HfYMtiLkwi \
+            https://aka.doubaocdn.com/s/YidUHV1skC
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/Etx5F37UPC \
-            https://aka.doubaocdn.com/s/1CMLIrECEM
+            https://aka.doubaocdn.com/s/BBFSWDdzvl \
+            https://aka.doubaocdn.com/s/G1lGGnXTe7
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/TvcUQmSSDU \
-            https://aka.doubaocdn.com/s/EvQ6LdTrBB
-          fetch part03 22372691 \
-            https://aka.doubaocdn.com/s/zwtqPdRwqi \
-            https://aka.doubaocdn.com/s/DabC5DxmJy
+            https://aka.doubaocdn.com/s/NVuhYQJI9A \
+            https://aka.doubaocdn.com/s/uXS8YKw7RS
+          fetch part03 22373282 \
+            https://aka.doubaocdn.com/s/ZgFfo3Yn3T \
+            https://aka.doubaocdn.com/s/THra6eMFRE
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "7f4b9694d562017252b7996af8dda39c"
+          test "$ACTUAL_MD5" = "bc4883edf7ec50b009064b9ee1ab192a"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
@@ -75,6 +75,8 @@ jobs:
           grep -q "UITabBarController" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "systemImageNamed" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NVGlassPollTab" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "UISelectionFeedbackGenerator" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "NSSymbolBounceEffect" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           if grep -q -E "UIVisualEffectView|UIBlurEffect|CAGradientLayer|UITabBarAppearance" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm; then echo "unexpected custom glass/appearance in bridge"; exit 1; fi
           grep -q "1.9.5" xcode/Info.plist
           grep -q "NVGlassSetSelected" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
