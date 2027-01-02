@@ -51,22 +51,22 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/iBuHm3XCQp \
-            https://aka.doubaocdn.com/s/mqu67yXDSm
+            https://aka.doubaocdn.com/s/47QBg7lvo0 \
+            https://aka.doubaocdn.com/s/W5B7QKBuJo
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/tVa6RboGZn \
-            https://aka.doubaocdn.com/s/PTc2aMANKP
+            https://aka.doubaocdn.com/s/Etx5F37UPC \
+            https://aka.doubaocdn.com/s/1CMLIrECEM
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/tllnNcmXJo \
-            https://aka.doubaocdn.com/s/8YLlcsqeuu
-          fetch part03 22372357 \
-            https://aka.doubaocdn.com/s/YowkBMszku \
-            https://aka.doubaocdn.com/s/btzqyOvNYI
+            https://aka.doubaocdn.com/s/TvcUQmSSDU \
+            https://aka.doubaocdn.com/s/EvQ6LdTrBB
+          fetch part03 22372691 \
+            https://aka.doubaocdn.com/s/zwtqPdRwqi \
+            https://aka.doubaocdn.com/s/DabC5DxmJy
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "de497c91c8e866d14557221422906322"
+          test "$ACTUAL_MD5" = "7f4b9694d562017252b7996af8dda39c"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
