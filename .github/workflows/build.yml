@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -84,7 +84,7 @@ jobs:
           grep -q "CADisableMinimumFrameDurationOnPhone" xcode/Info.plist
           echo "V1.9.5 export verified"
 
-      - name: Select Xcode 27
+      - name: Select Xcode 26
         run: |
           set -euo pipefail
           XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
@@ -100,7 +100,7 @@ jobs:
       - name: Verify il2cpp.a link flag retained
         run: |
           grep -q 'il2cpp.a' xcode/Unity-iPhone.xcodeproj/project.pbxproj
-          echo "keeping Unity il2cpp.a link flag for Xcode 27 build"
+          echo "keeping Unity il2cpp.a link flag for Xcode 26.3 build"
 
       - name: Build unsigned app
         run: |
