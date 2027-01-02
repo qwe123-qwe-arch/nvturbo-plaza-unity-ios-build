@@ -51,34 +51,34 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/EoxPKVnHqj \
-            https://aka.doubaocdn.com/s/sGbysfRXzU
+            https://aka.doubaocdn.com/s/RVVVK34YWO \
+            https://aka.doubaocdn.com/s/3hcJMTWj0m
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/YMMJevMEuS \
-            https://aka.doubaocdn.com/s/VrIQzoomEJ
+            https://aka.doubaocdn.com/s/uhEFvGihmm \
+            https://aka.doubaocdn.com/s/8PLjLp8bUE
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/MIBOVAvUwv \
-            https://aka.doubaocdn.com/s/uSmTdXEThP
-          fetch part03 22361742 \
-            https://aka.doubaocdn.com/s/Tf8a3Ay9GH \
-            https://aka.doubaocdn.com/s/wl69ltnHNe
+            https://aka.doubaocdn.com/s/na6wn2tkW5 \
+            https://aka.doubaocdn.com/s/OCS8WNT6SS
+          fetch part03 22374978 \
+            https://aka.doubaocdn.com/s/AZsJv6UI7V \
+            https://aka.doubaocdn.com/s/Yrc2ktV5Ut
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "b124890dde47e82186f13d72cbffd717"
+          test "$ACTUAL_MD5" = "e032816dce44fe1667a13d4b31cf168f"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
           grep -q "UIGlassEffectStyleRegular" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.9.3" xcode/Info.plist
+          grep -q "1.9.4" xcode/Info.plist
           grep -q "NVShareText" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NVSaveImageAtPath" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NSPhotoLibraryAddUsageDescription" xcode/Info.plist
           grep -q "CADisableMinimumFrameDurationOnPhone" xcode/Info.plist
-          echo "V1.9.3 export verified"
+          echo "V1.9.4 export verified"
 
       - name: Select Xcode 26
         run: |
@@ -136,17 +136,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.9.3-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.9.3-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.9.3-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.9.4-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.9.4-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.9.4-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.9.3 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.9.3-unsigned.ipa
+          name: NV Turbo 广场 V1.9.4 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.9.4-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
