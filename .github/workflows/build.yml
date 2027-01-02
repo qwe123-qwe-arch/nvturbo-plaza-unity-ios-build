@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -51,39 +51,46 @@ jobs:
             return 1
           }
           fetch part00 50331648 \
-            https://aka.doubaocdn.com/s/RVVVK34YWO \
-            https://aka.doubaocdn.com/s/3hcJMTWj0m
+            https://aka.doubaocdn.com/s/iBuHm3XCQp \
+            https://aka.doubaocdn.com/s/mqu67yXDSm
           fetch part01 50331648 \
-            https://aka.doubaocdn.com/s/uhEFvGihmm \
-            https://aka.doubaocdn.com/s/8PLjLp8bUE
+            https://aka.doubaocdn.com/s/tVa6RboGZn \
+            https://aka.doubaocdn.com/s/PTc2aMANKP
           fetch part02 50331648 \
-            https://aka.doubaocdn.com/s/na6wn2tkW5 \
-            https://aka.doubaocdn.com/s/OCS8WNT6SS
-          fetch part03 22374978 \
-            https://aka.doubaocdn.com/s/AZsJv6UI7V \
-            https://aka.doubaocdn.com/s/Yrc2ktV5Ut
+            https://aka.doubaocdn.com/s/tllnNcmXJo \
+            https://aka.doubaocdn.com/s/8YLlcsqeuu
+          fetch part03 22372357 \
+            https://aka.doubaocdn.com/s/YowkBMszku \
+            https://aka.doubaocdn.com/s/btzqyOvNYI
 
           cat dl/part00 dl/part01 dl/part02 dl/part03 > xcode.zip
           ACTUAL_MD5=$(md5 -q xcode.zip)
           log "xcode.zip md5: $ACTUAL_MD5"
-          test "$ACTUAL_MD5" = "e032816dce44fe1667a13d4b31cf168f"
+          test "$ACTUAL_MD5" = "de497c91c8e866d14557221422906322"
           rm -rf xcode xcode_unzip
           unzip -q xcode.zip -d xcode_unzip
           mv xcode_unzip/iOS xcode
           rm -rf dl xcode.zip xcode_unzip
           test -f xcode/Unity-iPhone.xcodeproj/project.pbxproj
-          grep -q "UIGlassEffectStyleRegular" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
-          grep -q "1.9.4" xcode/Info.plist
+          grep -q "UITabBarController" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "systemImageNamed" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          grep -q "NVGlassPollTab" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
+          if grep -q -E "UIVisualEffectView|UIBlurEffect|CAGradientLayer|UITabBarAppearance" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm; then echo "unexpected custom glass/appearance in bridge"; exit 1; fi
+          grep -q "1.9.5" xcode/Info.plist
+          grep -q "NVGlassSetSelected" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NVShareText" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NVSaveImageAtPath" xcode/Libraries/Plugins/iOS/NVGlassBridge.mm
           grep -q "NSPhotoLibraryAddUsageDescription" xcode/Info.plist
           grep -q "CADisableMinimumFrameDurationOnPhone" xcode/Info.plist
-          echo "V1.9.4 export verified"
+          echo "V1.9.5 export verified"
 
-      - name: Select Xcode 26
+      - name: Select Xcode 27
         run: |
           set -euo pipefail
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$XC" ]; then
+            XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          fi
           if [ -n "$XC" ]; then
             sudo xcode-select -s "$XC/Contents/Developer"
           fi
@@ -93,7 +100,7 @@ jobs:
       - name: Verify il2cpp.a link flag retained
         run: |
           grep -q 'il2cpp.a' xcode/Unity-iPhone.xcodeproj/project.pbxproj
-          echo "keeping Unity il2cpp.a link flag for Xcode 26.3 build"
+          echo "keeping Unity il2cpp.a link flag for Xcode 27 build"
 
       - name: Build unsigned app
         run: |
@@ -136,17 +143,17 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r NVTurboPlaza-V1.9.4-unsigned.ipa Payload
-          ls -lh NVTurboPlaza-V1.9.4-unsigned.ipa
-          unzip -l NVTurboPlaza-V1.9.4-unsigned.ipa | head -n 12
+          zip -q -r NVTurboPlaza-V1.9.5-unsigned.ipa Payload
+          ls -lh NVTurboPlaza-V1.9.5-unsigned.ipa
+          unzip -l NVTurboPlaza-V1.9.5-unsigned.ipa | head -n 12
 
       - name: Upload IPA to release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NV Turbo 广场 V1.9.4 build-${{ github.run_number }}
-          files: NVTurboPlaza-V1.9.4-unsigned.ipa
+          name: NV Turbo 广场 V1.9.5 build-${{ github.run_number }}
+          files: NVTurboPlaza-V1.9.5-unsigned.ipa
 
       - name: Upload error log to release
         if: failure()
